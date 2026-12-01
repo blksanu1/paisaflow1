@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#087f5b">
+  <meta name="description" content="PaisaFlow — a simple personal finance tracker.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <title>PaisaFlow</title>
+  <style>
+    :root{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#14231d;background:#f3f8f5;font-synthesis:none}
+    *{box-sizing:border-box}body{margin:0}header{background:#087f5b;color:#fff;padding:22px 18px 26px;border-radius:0 0 24px 24px}
+    .wrap{max-width:760px;margin:auto;padding:0 16px}header .top{display:flex;justify-content:space-between;align-items:center}
+    h1{font-size:23px;margin:0;font-weight:800}header p{margin:6px 0 0;color:#d9f5e8;font-size:13px}
+    .currency{border:1px solid #ffffff70;background:#ffffff18;color:#fff;border-radius:10px;padding:8px}
+    .balance{margin-top:24px;font-size:13px;color:#d9f5e8}.amount{font-size:34px;font-weight:800;margin-top:5px;letter-spacing:-1px}
+    main{padding:18px 0 90px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:-2px}
+    .card{background:#fff;border:1px solid #e2ece6;border-radius:17px;padding:15px;box-shadow:0 3px 12px #12331a08}
+    .stat-label{font-size:12px;color:#6b7b72}.stat-value{font-size:20px;font-weight:750;margin-top:7px}.green{color:#078354}.red{color:#d64c4c}
+    .section-head{display:flex;justify-content:space-between;align-items:center;margin:24px 2px 12px}
+    h2{font-size:17px;margin:0}.muted{font-size:12px;color:#718078}
+    form{display:grid;grid-template-columns:1fr 1fr;gap:10px}.wide{grid-column:1/-1}
+    input,select,button{font:inherit}input,select{width:100%;padding:12px;border:1px solid #dce7e0;border-radius:11px;background:#fff;color:#17251e;min-width:0}
+    button{border:0;border-radius:11px;padding:12px 14px;background:#087f5b;color:white;font-weight:700;cursor:pointer}
+    button.secondary{background:#e7f3ec;color:#087f5b}button.danger{background:#fff0ef;color:#b93e3e}
+    .transactions{display:grid;gap:9px}.tx{display:flex;align-items:center;gap:11px;padding:13px;background:#fff;border:1px solid #e5eee8;border-radius:14px}
+    .dot{width:38px;height:38px;border-radius:12px;background:#e7f5ed;display:grid;place-items:center;font-size:18px}
+    .tx-main{flex:1;min-width:0}.tx-title{font-weight:700;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .tx-sub{font-size:11px;color:#78877f;margin-top:4px}.tx-amount{font-weight:750;font-size:14px;white-space:nowrap}
+    .empty{text-align:center;padding:25px;color:#819087;font-size:13px;background:#fff;border-radius:14px}
+    .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions button{font-size:12px;padding:10px}
+    footer{position:fixed;bottom:0;left:0;right:0;background:#ffffffed;border-top:1px solid #e3ece6;padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:10px;backdrop-filter:blur(12px)}
+    footer button{flex:1;max-width:230px}
+    @media(min-width:600px){.stats{grid-template-columns:repeat(3,1fr)}}
+  </style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="top"><div><h1>🌿 PaisaFlow</h1><p>Your money, in a clearer flow.</p></div>
+  <select class="currency" id="currency" aria-label="Currency"><option value="NPR">NPR रु</option><option value="USD">USD $</option><option value="INR">INR ₹</option></select></div>
+  <div class="balance">AVAILABLE BALANCE</div><div class="amount" id="balance">रु 0.00</div>
+</div></header>
+<main class="wrap">
+  <div class="stats">
+    <div class="card"><div class="stat-label">Total income</div><div class="stat-value green" id="income">रु 0.00</div></div>
+    <div class="card"><div class="stat-label">Total expenses</div><div class="stat-value red" id="expense">रु 0.00</div></div>
+    <div class="card"><div class="stat-label">Net cash flow</div><div class="stat-value" id="net">रु 0.00</div></div>
+  </div>
+  <div class="section-head"><h2>Add a transaction</h2><span class="muted">Saved on this device</span></div>
+  <div class="card">
+    <form id="txForm">
+      <select id="type" aria-label="Transaction type"><option value="expense">Expense</option><option value="income">Income</option></select>
+      <input id="date" type="date" required aria-label="Date">
+      <input id="title" class="wide" maxlength="60" placeholder="Description (e.g. Groceries)" required>
+      <input id="amount" type="number" min="0.01" step="0.01" placeholder="Amount" required>
+      <select id="category" aria-label="Category">
+        <option>Food</option><option>Transport</option><option>Housing</option><option>Health</option><option>Shopping</option><option>Salary</option><option>Business</option><option>Other</option>
+      </select>
+      <button class="wide" type="submit">＋ Save transaction</button>
+    </form>
+  </div>
+  <div class="section-head"><h2>Recent activity</h2><span class="muted" id="count">0 items</span></div>
+  <div class="transactions" id="transactions"></div>
+  <div class="section-head"><h2>Your data</h2></div>
+  <div class="card">
+    <div class="muted">Your entries are stored locally in this browser on this device. They are not automatically synced or encrypted in a cloud account.</div>
+    <div class="actions">
+      <button class="secondary" id="exportCsv" type="button">Export CSV</button>
+      <button class="secondary" id="backup" type="button">Backup JSON</button>
+      <button class="secondary" id="restoreBtn" type="button">Restore backup</button>
+      <input id="restoreFile" type="file" accept="application/json,.json" hidden>
+    </div>
+  </div>
+</main>
+<footer><button id="homeBtn" type="button">⌂ Overview</button><button class="secondary" id="addBtn" type="button">＋ Add entry</button></footer>
+<script>
+(() => {
+  const KEY='paisaflow_v1';
+  let entries=[];
+  try { entries=JSON.parse(localStorage.getItem(KEY)||'[]'); if(!Array.isArray(entries)) entries=[]; } catch(e){ entries=[]; }
+  const $=id=>document.getElementById(id);
+  $('date').value=new Date().toISOString().slice(0,10);
+  const symbols={NPR:'रु',USD:'$',INR:'₹'};
+  const money=n=>`${symbols[$('currency').value]||'रु'} ${Number(n||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}`;
+  const save=()=>localStorage.setItem(KEY,JSON.stringify(entries));
+  function render(){
+    const income=entries.filter(x=>x.type==='income').reduce((s,x)=>s+x.amount,0);
+    const expense=entries.filter(x=>x.type==='expense').reduce((s,x)=>s+x.amount,0);
+    $('balance').textContent=money(income-expense); $('income').textContent=money(income);
+    $('expense').textContent=money(expense); $('net').textContent=money(income-expense);
+    $('count').textContent=`${entries.length} item${entries.length===1?'':'s'}`;
+    const list=$('transactions'); list.innerHTML='';
+    if(!entries.length){list.innerHTML='<div class="empty">No transactions yet. Add your first income or expense above.</div>';return;}
+    [...entries].sort((a,b)=>b.date.localeCompare(a.date)||b.created-a.created).forEach(x=>{
+      const row=document.createElement('div'); row.className='tx';
+      const dot=document.createElement('div'); dot.className='dot'; dot.textContent=x.type==='income'?'↙':'↗';
+      const main=document.createElement('div'); main.className='tx-main';
+      const title=document.createElement('div'); title.className='tx-title'; title.textContent=x.title;
+      const sub=document.createElement('div'); sub.className='tx-sub'; sub.textContent=`${x.category} · ${x.date}`;
+      main.append(title,sub);
+      const val=document.createElement('div'); val.className='tx-amount '+(x.type==='income'?'green':'red');
+      val.textContent=(x.type==='income'?'+':'−')+money(x.amount);
+      const del=document.createElement('button'); del.className='danger'; del.textContent='×'; del.title='Delete transaction';
+      del.addEventListener('click',()=>{if(confirm('Delete this transaction?')){entries=entries.filter(y=>y.id!==x.id);save();render();}});
+      row.append(dot,main,val,del);list.append(row);
+    });
+  }
+  $('txForm').addEventListener('submit',e=>{
+    e.preventDefault(); const amount=Number($('amount').value);
+    if(!Number.isFinite(amount)||amount<=0)return;
+    entries.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),type:$('type').value,title:$('title').value.trim(),amount,date:$('date').value,category:$('category').value,created:Date.now()});
+    save();$('title').value='';$('amount').value='';render();
+  });
+  $('currency').addEventListener('change',render);
+  $('addBtn').onclick=()=>$('title').focus(); $('homeBtn').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
+  function download(name,content,type){const a=document.createElement('a');const url=URL.createObjectURL(new Blob([content],{type}));a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+  $('backup').onclick=()=>download('paisaflow-backup.json',JSON.stringify({version:1,entries},null,2),'application/json');
+  $('exportCsv').onclick=()=>{const rows=[['date','type','description','category','amount'],...entries.map(x=>[x.date,x.type,x.title,x.category,x.amount])];const csv=rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\n');download('paisaflow-transactions.csv',csv,'text/csv');};
+  $('restoreBtn').onclick=()=>$('restoreFile').click();
+  $('restoreFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());const list=Array.isArray(data)?data:data.entries;if(!Array.isArray(list))throw Error();if(confirm('Replace current entries with this backup?')){entries=list.filter(x=>x&&['income','expense'].includes(x.type)&&Number(x.amount)>0);save();render();}}catch(err){alert('That backup file could not be read.');}e.target.value='';};
+  render();
+  if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+})();
+</script>
+</body>
+</html>
